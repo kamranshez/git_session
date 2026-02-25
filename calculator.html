@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculator</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: #1a1a2e;
+      font-family: sans-serif;
+    }
+
+    .calculator {
+      background: #16213e;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      width: 260px;
+    }
+
+    #display {
+      background: #0f3460;
+      color: #fff;
+      font-size: 2rem;
+      text-align: right;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      min-height: 60px;
+      word-break: break-all;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      padding: 18px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #1a1a2e;
+      color: #fff;
+      transition: background 0.15s;
+    }
+
+    button:hover { background: #0f3460; }
+
+    .btn-operator { background: #e94560; color: #fff; }
+    .btn-operator:hover { background: #c73652; }
+
+    .btn-equals { background: #4ecca3; color: #1a1a2e; }
+    .btn-equals:hover { background: #3baf8d; }
+
+    .btn-clear { background: #533483; color: #fff; }
+    .btn-clear:hover { background: #3e2665; }
+
+    .span-two { grid-column: span 2; }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div id="display">0</div>
+    <div class="buttons">
+      <button class="btn-clear span-two" onclick="clearAll()">AC</button>
+      <button class="btn-operator" onclick="deleteLast()">⌫</button>
+      <button class="btn-operator" onclick="append('/')">÷</button>
+
+      <button onclick="append('7')">7</button>
+      <button onclick="append('8')">8</button>
+      <button onclick="append('9')">9</button>
+      <button class="btn-operator" onclick="append('*')">×</button>
+
+      <button onclick="append('4')">4</button>
+      <button onclick="append('5')">5</button>
+      <button onclick="append('6')">6</button>
+      <button class="btn-operator" onclick="append('-')">−</button>
+
+      <button onclick="append('1')">1</button>
+      <button onclick="append('2')">2</button>
+      <button onclick="append('3')">3</button>
+      <button class="btn-operator" onclick="append('+')">+</button>
+
+      <button class="span-two" onclick="append('0')">0</button>
+      <button onclick="append('.')">.</button>
+      <button class="btn-equals" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    let expression = '';
+
+    function updateDisplay(value) {
+      document.getElementById('display').textContent = value || '0';
+    }
+
+    function append(char) {
+      if (expression === 'Error') expression = '';
+      expression += char;
+      updateDisplay(expression);
+    }
+
+    function clearAll() {
+      expression = '';
+      updateDisplay('0');
+    }
+
+    function deleteLast() {
+      expression = expression.slice(0, -1);
+      updateDisplay(expression || '0');
+    }
+
+    function calculate() {
+      try {
+        const result = Function('"use strict"; return (' + expression + ')')();
+        expression = String(parseFloat(result.toFixed(10)));
+        updateDisplay(expression);
+      } catch {
+        expression = 'Error';
+        updateDisplay('Error');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ('0123456789.+-*/'.includes(e.key)) append(e.key);
+      else if (e.key === 'Enter' || e.key === '=') calculate();
+      else if (e.key === 'Backspace') deleteLast();
+      else if (e.key === 'Escape') clearAll();
+    });
+  </script>
+</body>
+</html>
